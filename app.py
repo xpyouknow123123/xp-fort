@@ -1,7 +1,8 @@
-import os, sqlite3, hashlib, secrets, uuid
+import os, sqlite3, hashlib, secrets, uuid, json, zipfile
 from datetime import datetime, timezone
 from functools import wraps
-from flask import Flask, request, jsonify, render_template, session, redirect, url_for, flash
+from flask import Flask, request, jsonify, render_template, session, redirect, url_for, flash, send_file
+from io import BytesIO
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.environ.get("DATABASE_PATH", os.path.join(APP_DIR, "xp_tracker.db"))
@@ -147,6 +148,25 @@ def disable_key():
     flash("Keys ativas com esse nome foram desativadas.")
     return redirect(url_for("admin"))
 
+@app.post("/download-agent")
+def download_agent():
+    data = request.get_json(silent=True) or {}
+    raw_key = data.get("key", "")
+    key = find_key(raw_key)
+    if not key:
+        return jsonify(error="Key inválida ou desativada."), 401
+    package = BytesIO()
+    config = {"api_url": request.url_root.rstrip("/"), "api_key": raw_key,
+              "capture": {"left": 720, "top": 300, "width": 220, "height": 90}, "cooldown": 2.0}
+    with zipfile.ZipFile(package, "w", zipfile.ZIP_DEFLATED) as zf:
+        with open(os.path.join(APP_DIR, "agent.py"), encoding="utf-8") as source:
+            zf.writestr("XP-Tracker/agent.py", source.read())
+        zf.writestr("XP-Tracker/config.json", json.dumps(config, indent=2, ensure_ascii=False))
+        zf.writestr("XP-Tracker/requirements-agent.txt", "requests>=2.31\nmss>=9.0\npytesseract>=0.3.10\nPillow>=10.0\n")
+        zf.writestr("XP-Tracker/iniciar.bat", "@echo off\ncd /d %~dp0\npy -m pip install -r requirements-agent.txt\npy agent.py\npause\n")
+        zf.writestr("XP-Tracker/LEIA-ME.txt", "Instale Python e Tesseract OCR; depois execute iniciar.bat.\nO agente apenas lê a região da tela e envia XP. Não compartilhe o ZIP: contém sua key.\n")
+    package.seek(0)
+    return send_file(package, mimetype="application/zip", as_attachment=True, download_name="XP-Tracker-Agente.zip")
 @app.get("/health")
 def health():
     return jsonify(status="ok")
