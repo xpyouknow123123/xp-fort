@@ -1,0 +1,31 @@
+<!doctype html><html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XP Tracker</title><style>
+*{box-sizing:border-box}body{margin:0;background:#080d1a;color:#eef3ff;font:16px Arial,sans-serif}
+main{max-width:950px;margin:50px auto;padding:20px}.card{background:#111b31;border:1px solid #263754;border-radius:18px;padding:24px;margin:16px 0}
+h1{font-size:32px;margin:0 0 8px}.muted{color:#9fb0ca}.row{display:flex;gap:12px;flex-wrap:wrap}
+input,button{border-radius:10px;padding:13px;border:1px solid #344766;background:#0b1426;color:white;font-size:15px}
+input{flex:1;min-width:220px}button{background:#735cff;border:0;font-weight:bold;cursor:pointer}
+.stat{font-size:42px;font-weight:800;color:#b9aaff}.small{font-size:13px;color:#9fb0ca}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:11px;border-bottom:1px solid #293853}
+a{color:#b9aaff}@media(max-width:600px){main{margin:15px auto}.stat{font-size:34px}}
+</style></head><body><main>
+<div class="row" style="justify-content:space-between;align-items:center"><div><h1>XP Tracker</h1><div class="muted">Seu progresso de XP em um só lugar</div></div><a href="/admin/login">Admin</a></div>
+<section class="card"><h2>Entrar com sua key</h2><p class="muted">Use a key que o administrador forneceu.</p>
+<div class="row"><input id="key" placeholder="Cole sua key aqui" autocomplete="off"><button onclick="loadStats()">Acessar painel</button></div><p id="error" class="small"></p></section>
+<section id="dashboard" style="display:none">
+<div class="row"><div class="card" style="flex:1"><div class="muted">XP acumulado</div><div id="total" class="stat">0</div><div id="label" class="small"></div></div>
+<div class="card" style="flex:1"><div class="muted">Eventos detectados</div><div id="count" class="stat">0</div></div></div>
+<div class="card"><h2>Últimos ganhos</h2><table><thead><tr><th>XP</th><th>Data (UTC)</th></tr></thead><tbody id="events"></tbody></table></div>
+</section></main>
+<script>
+let activeKey=localStorage.getItem("xp_tracker_key")||"";document.getElementById("key").value=activeKey;
+async function loadStats(){const k=document.getElementById("key").value.trim();const err=document.getElementById("error");err.textContent="Carregando...";
+try{const r=await fetch("/api/stats",{headers:{"X-API-Key":k}});const d=await r.json();if(!r.ok)throw Error(d.error||"Não foi possível acessar.");
+localStorage.setItem("xp_tracker_key",k);document.getElementById("dashboard").style.display="block";
+document.getElementById("total").textContent=Number(d.total_xp).toLocaleString("pt-BR");document.getElementById("count").textContent=d.event_count;
+document.getElementById("label").textContent="Conta: "+d.label;document.getElementById("events").innerHTML=d.events.map(e=>`<tr><td>+${e.xp} EXP</td><td>${new Date(e.created_at).toLocaleString()}</td></tr>`).join("");
+err.textContent="";
+}catch(e){document.getElementById("dashboard").style.display="none";err.textContent=e.message;}}
+if(activeKey)loadStats();setInterval(()=>{if(activeKey)loadStatsSilently()},10000);
+async function loadStatsSilently(){const k=localStorage.getItem("xp_tracker_key");if(!k)return;try{const r=await fetch("/api/stats",{headers:{"X-API-Key":k}});if(!r.ok)return;const d=await r.json();document.getElementById("total").textContent=Number(d.total_xp).toLocaleString("pt-BR");document.getElementById("count").textContent=d.event_count;document.getElementById("events").innerHTML=d.events.map(e=>`<tr><td>+${e.xp} EXP</td><td>${new Date(e.created_at).toLocaleString()}</td></tr>`).join("");}catch(e){}}
+</script></body></html>

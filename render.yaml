@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: xp-tracker-online
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: FLASK_SECRET
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: DATABASE_PATH
+        value: /var/data/xp_tracker.db
+    disk:
+      name: xp-tracker-data
+      mountPath: /var/data
+      sizeGB: 1

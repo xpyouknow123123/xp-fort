@@ -1,0 +1,4 @@
+<!doctype html><html lang="pt-br"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin XP Tracker</title>
+<style>body{background:#080d1a;color:#eef3ff;font:16px Arial;display:grid;place-items:center;min-height:100vh}.box{background:#111b31;padding:28px;border-radius:16px;width:min(420px,92vw)}input,button{width:100%;padding:13px;margin:8px 0;border-radius:9px;border:1px solid #344766;background:#0b1426;color:white}button{background:#735cff;border:0;font-weight:bold}a{color:#b9aaff}</style>
+<div class="box"><h1>Admin</h1>{% with messages=get_flashed_messages() %}{% for m in messages %}<p>{{m}}</p>{% endfor %}{% endwith %}
+<form method="post"><input type="password" name="password" placeholder="Senha administrativa" required><button>Entrar</button></form><a href="/">Voltar</a></div></html>

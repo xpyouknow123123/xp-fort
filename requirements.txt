@@ -1,0 +1,5 @@
+Flask>=3.0,<4
+requests>=2.31
+mss>=9.0
+pytesseract>=0.3.10
+Pillow>=10.0
