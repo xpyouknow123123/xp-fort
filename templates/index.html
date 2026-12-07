@@ -13,7 +13,7 @@ a{color:#b9aaff}@media(max-width:600px){main{margin:15px auto}.stat{font-size:34
 <section class="card"><h2>Entrar com sua key</h2><p class="muted">Use a key que o administrador forneceu.</p>
 <div class="row"><input id="key" placeholder="Cole sua key aqui" autocomplete="off"><button onclick="loadStats()">Acessar painel</button></div><p id="error" class="small"></p></section>
 <section id="dashboard" style="display:none">
-<div class="card"><h2>Agente para Windows</h2><p class="muted">Baixe o detector OCR vinculado à sua key. Ele apenas lê o aviso de XP na região configurada e envia os valores ao painel.</p><button id="downloadBtn" onclick="downloadAgent()">Baixar agente XP Tracker</button><p id="downloadStatus" class="small"></p></div>
+<div class="card"><h2>Fortnite Auto V4 — Macro + XP Counter</h2><p class="muted">Baixe o aplicativo integrado para Windows. Inclui a interface do macro e o leitor OCR de XP vinculado à sua key.</p><button id="downloadBtn" onclick="downloadAgent()">Baixar Fortnite Auto V4</button><p id="downloadStatus" class="small"></p><p class="small">O ZIP contém sua key pessoal. Não compartilhe com outras pessoas.</p></div>
 <div class="row"><div class="card" style="flex:1"><div class="muted">XP acumulado</div><div id="total" class="stat">0</div><div id="label" class="small"></div></div>
 <div class="card" style="flex:1"><div class="muted">Eventos detectados</div><div id="count" class="stat">0</div></div></div>
 <div class="card"><h2>Últimos ganhos</h2><table><thead><tr><th>XP</th><th>Data (UTC)</th></tr></thead><tbody id="events"></tbody></table></div>
@@ -22,17 +22,17 @@ a{color:#b9aaff}@media(max-width:600px){main{margin:15px auto}.stat{font-size:34
 let activeKey=localStorage.getItem("xp_tracker_key")||"";document.getElementById("key").value=activeKey;
 async function loadStats(){const k=document.getElementById("key").value.trim();const err=document.getElementById("error");err.textContent="Carregando...";
 try{const r=await fetch("/api/stats",{headers:{"X-API-Key":k}});const d=await r.json();if(!r.ok)throw Error(d.error||"Não foi possível acessar.");
-localStorage.setItem("xp_tracker_key",k);document.getElementById("dashboard").style.display="block";
+activeKey=k;localStorage.setItem("xp_tracker_key",k);document.getElementById("dashboard").style.display="block";
 document.getElementById("total").textContent=Number(d.total_xp).toLocaleString("pt-BR");document.getElementById("count").textContent=d.event_count;
 document.getElementById("label").textContent="Conta: "+d.label;document.getElementById("events").innerHTML=d.events.map(e=>`<tr><td>+${e.xp} EXP</td><td>${new Date(e.created_at).toLocaleString()}</td></tr>`).join("");
 err.textContent="";
 }catch(e){document.getElementById("dashboard").style.display="none";err.textContent=e.message;}}
 async function downloadAgent(){
  const k=document.getElementById("key").value.trim(),status=document.getElementById("downloadStatus"),btn=document.getElementById("downloadBtn");
- btn.disabled=true;status.textContent="Validando key e preparando download...";
+ btn.disabled=true;status.textContent="Validando key e preparando Fortnite Auto V4...";
  try{const r=await fetch("/download-agent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:k})});
  if(!r.ok){const d=await r.json();throw Error(d.error||"Falha no download.");}
- const blob=await r.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="XP-Tracker-Agente.zip";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);status.textContent="Download iniciado. Não compartilhe o ZIP: contém sua key.";
+ const blob=await r.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="Fortnite-Auto-V4-XP-Tracker.zip";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);status.textContent="Download iniciado. Instale o Tesseract OCR antes de executar.";
  }catch(e){status.textContent=e.message;}finally{btn.disabled=false;}
 }
 if(activeKey)loadStats();setInterval(()=>{if(activeKey)loadStatsSilently()},10000);
