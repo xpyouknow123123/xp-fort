@@ -13,6 +13,7 @@ a{color:#b9aaff}@media(max-width:600px){main{margin:15px auto}.stat{font-size:34
 <section class="card"><h2>Entrar com sua key</h2><p class="muted">Use a key que o administrador forneceu.</p>
 <div class="row"><input id="key" placeholder="Cole sua key aqui" autocomplete="off"><button onclick="loadStats()">Acessar painel</button></div><p id="error" class="small"></p></section>
 <section id="dashboard" style="display:none">
+<div class="card"><h2>Agente para Windows</h2><p class="muted">Baixe o detector OCR vinculado à sua key. Ele apenas lê o aviso de XP na região configurada e envia os valores ao painel.</p><button id="downloadBtn" onclick="downloadAgent()">Baixar agente XP Tracker</button><p id="downloadStatus" class="small"></p></div>
 <div class="row"><div class="card" style="flex:1"><div class="muted">XP acumulado</div><div id="total" class="stat">0</div><div id="label" class="small"></div></div>
 <div class="card" style="flex:1"><div class="muted">Eventos detectados</div><div id="count" class="stat">0</div></div></div>
 <div class="card"><h2>Últimos ganhos</h2><table><thead><tr><th>XP</th><th>Data (UTC)</th></tr></thead><tbody id="events"></tbody></table></div>
@@ -26,6 +27,14 @@ document.getElementById("total").textContent=Number(d.total_xp).toLocaleString("
 document.getElementById("label").textContent="Conta: "+d.label;document.getElementById("events").innerHTML=d.events.map(e=>`<tr><td>+${e.xp} EXP</td><td>${new Date(e.created_at).toLocaleString()}</td></tr>`).join("");
 err.textContent="";
 }catch(e){document.getElementById("dashboard").style.display="none";err.textContent=e.message;}}
+async function downloadAgent(){
+ const k=document.getElementById("key").value.trim(),status=document.getElementById("downloadStatus"),btn=document.getElementById("downloadBtn");
+ btn.disabled=true;status.textContent="Validando key e preparando download...";
+ try{const r=await fetch("/download-agent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:k})});
+ if(!r.ok){const d=await r.json();throw Error(d.error||"Falha no download.");}
+ const blob=await r.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="XP-Tracker-Agente.zip";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);status.textContent="Download iniciado. Não compartilhe o ZIP: contém sua key.";
+ }catch(e){status.textContent=e.message;}finally{btn.disabled=false;}
+}
 if(activeKey)loadStats();setInterval(()=>{if(activeKey)loadStatsSilently()},10000);
 async function loadStatsSilently(){const k=localStorage.getItem("xp_tracker_key");if(!k)return;try{const r=await fetch("/api/stats",{headers:{"X-API-Key":k}});if(!r.ok)return;const d=await r.json();document.getElementById("total").textContent=Number(d.total_xp).toLocaleString("pt-BR");document.getElementById("count").textContent=d.event_count;document.getElementById("events").innerHTML=d.events.map(e=>`<tr><td>+${e.xp} EXP</td><td>${new Date(e.created_at).toLocaleString()}</td></tr>`).join("");}catch(e){}}
 </script></body></html>
