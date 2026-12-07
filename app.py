@@ -136,7 +136,6 @@ def create_key():
     with db() as con:
         con.execute("INSERT INTO api_keys(key_hash,label,created_at,active) VALUES(?,?,?,1)",
                     (hash_key(raw_key), label, datetime.now(timezone.utc).isoformat()))
-    # The raw key is shown once only.
     return render_template("key_created.html", key=raw_key, label=label)
 
 @app.post("/admin/keys/disable")
@@ -161,12 +160,22 @@ def download_agent():
     with zipfile.ZipFile(package, "w", zipfile.ZIP_DEFLATED) as zf:
         with open(os.path.join(APP_DIR, "agent.py"), encoding="utf-8") as source:
             zf.writestr("XP-Tracker/agent.py", source.read())
+        with open(os.path.join(APP_DIR, "fortnite_auto_v4.py"), encoding="utf-8") as source:
+            zf.writestr("XP-Tracker/fortnite_auto_v4.py", source.read())
         zf.writestr("XP-Tracker/config.json", json.dumps(config, indent=2, ensure_ascii=False))
-        zf.writestr("XP-Tracker/requirements-agent.txt", "requests>=2.31\nmss>=9.0\npytesseract>=0.3.10\nPillow>=10.0\n")
-        zf.writestr("XP-Tracker/iniciar.bat", "@echo off\ncd /d %~dp0\npy -m pip install -r requirements-agent.txt\npy agent.py\npause\n")
-        zf.writestr("XP-Tracker/LEIA-ME.txt", "Instale Python e Tesseract OCR; depois execute iniciar.bat.\nO agente apenas lê a região da tela e envia XP. Não compartilhe o ZIP: contém sua key.\n")
+        zf.writestr("XP-Tracker/requirements-agent.txt",
+                    "requests>=2.31\nmss>=9.0\npytesseract>=0.3.10\nPillow>=10.0\npyautogui>=0.9.54\nkeyboard>=0.13.5\n")
+        zf.writestr("XP-Tracker/iniciar.bat",
+                    "@echo off\ncd /d %~dp0\npy -m pip install -r requirements-agent.txt\npy fortnite_auto_v4.py\npause\n")
+        zf.writestr("XP-Tracker/LEIA-ME.txt",
+                    "Execute iniciar.bat para abrir o Fortnite Auto V4 (Macro + XP Counter). "
+                    "Instale o Tesseract OCR no Windows antes de iniciar.\n"
+                    "O config.json contém sua key pessoal: não compartilhe este ZIP.\n"
+                    "Use automações somente onde forem permitidas.\n")
     package.seek(0)
-    return send_file(package, mimetype="application/zip", as_attachment=True, download_name="XP-Tracker-Agente.zip")
+    return send_file(package, mimetype="application/zip", as_attachment=True,
+                     download_name="Fortnite-Auto-V4-XP-Tracker.zip")
+
 @app.get("/health")
 def health():
     return jsonify(status="ok")
